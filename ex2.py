@@ -36,7 +36,6 @@ def linearPlot(res_left, res_right, res_centerd, H):
     plt.ylabel(r'$\mathrm{error}$')
     plt.legend(loc = 'upper center', ncol = 2, fontsize='small')
     plt.grid(True, which="both", ls="--")
-    plt.savefig("ex2_linear_plot.png")
 
 #log plot of the errors for different approximation methods
 def logPlot(res_left, res_right, res_centerd, H):
@@ -50,7 +49,6 @@ def logPlot(res_left, res_right, res_centerd, H):
     plt.ylabel(r'$\log(\mathrm{error})$')
     plt.grid(True, which="both", ls="--")
     plt.legend(loc = 'upper center', ncol = 2, fontsize='small')
-    plt.savefig("ex2_log_plot.png")
 
 # create a latex tabular
 def dataToTab(H, res_left, res_right, res_centered, numElements):
