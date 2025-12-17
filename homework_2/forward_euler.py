@@ -1,7 +1,44 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Improving plots visibility
+COLOR_TIME = "#1f9e89"
+COLOR_EFF  = "#7b3294"
+
+class Params():
+    def __init__(self, lam, u_0, T, dt):
+        self.lam = lam
+        self.u_0 = u_0
+        self.T = T
+        self.dt = dt
+        self.numSteps = int(self.T / self.dt)
+
+class SolverForwardEuler: 
+    def __init__(self, params: Params):
+        self.p = params
+        self.u = np.zeros(params.numSteps + 1)
+        self.t = np.zeros(params.numSteps + 1)
+    
+    def solve(self):
+        self.u[0] = self.p.u_0
+        for n in range(self.p.numSteps):
+            self.t[n + 1] = self.t[n] + self.p.dt
+            self.u[n + 1] = self.u[n] + self.p.dt * self.p.lam * self.u[n]
+
+        return self.t, self.u
+
+def plot(t, u, params):
+    t_exact = np.linspace(0, t[-1], 1000)
+    u_exact = np.exp(params.lam * t_exact)
+
+    plt.plot(t, u, lw=2.5, marker='^', ms=2, color=COLOR_TIME, label=fr'Forward Euler ($\Delta t = {params.dt: }$)')
+    plt.plot(t_exact, u_exact, lw=2.5, color=COLOR_EFF, label='Exact solution')
+
+    plt.xlabel(r'$t$')
+    plt.ylabel(r'$u(t)$')
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
 plt.rcParams.update({
     "mathtext.fontset": "cm",
     "figure.autolayout": True,
@@ -11,52 +48,21 @@ plt.rcParams.update({
     "legend.fontsize": 14,
 })
 
-def ForwardEuler(u_0, dt, lam, T):
-    numSteps = int(T / dt)
-    u = np.zeros(numSteps + 1)
-    t = np.zeros(numSteps + 1)
-
-    u[0] = u_0
-    for n in range(numSteps):
-        t[n + 1] = t[n] + dt
-        u[n + 1] = u[n] + dt * lam * u[n]
-
-    return t, u
-
-
-def plot(t, u, dt, lam):
-    t_exact = np.linspace(0, t[-1], 1000)
-    u_exact = np.exp(lam * t_exact)
-
-    plt.plot(t, u, lw=2.5, marker='^', ms=2, color='navy', label=fr'Forward Euler ($\Delta t = {dt: }$)')
-    plt.plot(t_exact, u_exact, lw=2.5, color='orange', label='Exact solution')
-
-    plt.xlabel(r'$t$')
-    plt.ylabel(r'$u(t)$')
-    plt.legend()
-    plt.grid(True)
-    plt.show()
-
-
 if __name__ == "__main__":
+   
+    stable_params = Params(-5, 1, 4, 0.1)
+    limit_params = Params(-5, 1, 4, 0.4)
+    unstable_params = Params(-5, 1, 4, 1.0)
+    
+    stable = SolverForwardEuler(stable_params)
+    limit = SolverForwardEuler(limit_params)
+    unstable = SolverForwardEuler(unstable_params)
 
-    lam = -5
-    u_0 = 1
-    T = 10
+    t_stable, u_stable = stable.solve(stable_params)
+    t_limit, u_limit = limit.solve(limit_params)
+    t_unstable, u_unstable = unstable.solve(unstable_params)
 
-    dt_stable = 0.1
-    dt_limit = 0.4
-    dt_unstable = 1.0
-
-    # Stable case
-    t, u = ForwardEuler(u_0, dt_stable, lam, T)
-    plot(t, u, dt_stable, lam)
-
-    # Stability limit
-    t, u = ForwardEuler(u_0, dt_limit, lam, T)
-    plot(t, u, dt_limit, lam)
-
-    # Unstable case
-    t, u = ForwardEuler(u_0, dt_unstable, lam, T)
-    plot(t, u, dt_unstable, lam)
+    plot(t_stable, u_stable, stable_params)
+    plot(t_limit, u_limit, limit_params)
+    plot(t_unstable, u_unstable, unstable_params)
 
