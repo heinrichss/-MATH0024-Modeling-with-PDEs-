@@ -34,7 +34,9 @@ def plot(t, u, params):
     t_exact = np.linspace(0, t[-1], 1000)
     u_exact = params.u_0 * np.exp(params.lam * t_exact)
 
-    plt.plot(t, u, lw=2.5, marker='o', ms=4.5, color=COLOR_1, label=fr'Forward Euler ($\Delta t = {params.dt: }$)')
+    plt.plot(t, u, lw=2.5, marker='o', ms=4.5, color=COLOR_1,
+              label=fr'Forward Euler ($\Delta t = {params.dt: }$)')
+
     plt.plot(t_exact, u_exact, lw=2.5, color=COLOR_2, label='Exact solution')
 
     plt.xlabel(r'$t$')
@@ -53,20 +55,30 @@ plt.rcParams.update({
 })
 
 if __name__ == "__main__":
-   
+    
+    #bth = before threshold | ath = after threshold
+
     stable_params = Params(-5, 1, 4, 0.1)
     threshold_params = Params(-5, 1, 4, 0.4)
     unstable_params = Params(-5, 1, 4, 1.0)
+    bth_params = Params(-5, 1, 20 * 0.39, 0.39)
+    ath_params = Params(-5, 1, 20 * 0.41, 0.41)
     
     stable = SolverForwardEuler(stable_params)
     threshold = SolverForwardEuler(threshold_params)
     unstable = SolverForwardEuler(unstable_params)
+    bth = SolverForwardEuler(bth_params)
+    ath = SolverForwardEuler(ath_params)
 
     t_stable, u_stable = stable.solve()
-    t_threshold, u_threshold = limit.solve()
+    t_threshold, u_threshold = threshold.solve()
     t_unstable, u_unstable = unstable.solve()
+    t_bth, u_bth = bth.solve()
+    t_ath, u_ath = ath.solve()
 
     plot(t_stable, u_stable, stable_params)
     plot(t_threshold, u_threshold, threshold_params)
     plot(t_unstable, u_unstable, unstable_params)
+    plot(t_bth, u_bth, bth_params)
+    plot(t_ath, u_ath, ath_params)
 

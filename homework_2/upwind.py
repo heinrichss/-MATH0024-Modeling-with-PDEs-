@@ -1,6 +1,10 @@
 import numpy as np 
 import matplotlib.pyplot as plt
 
+COLOR_1 = "#1f9e89"
+COLOR_2 = "#7b3294"
+COLOR_3 = "#5f7fa2"
+
 class Params:
     def __init__(self, dx, X, dt, T, c):
         self.dx = dx
@@ -12,7 +16,7 @@ class Params:
 class UpwindSolver:
     def __init__(self, params: Params):
         self.p = params
-        self.u = np.zeros((int(self.p.T / self.p.dt) + 1, int(self.p.X / self.p.dx) + 1))
+        self.u = np.zeros((int(self.p.T / self.p.dt)+ 1, int(self.p.X / self.p.dx) + 1))
         
     def initial_condition(self):
         x_max = int(2 / self.p.dx)
@@ -34,21 +38,43 @@ class UpwindSolver:
                 self.u[t][i] = self.u[t-1][i] - a * (self.u[t-1][i] - self.u[t-1][i-1])
         return self.u
 
-def plot(u, param, times_to_plot):
-    num_points = u.shape[1]
-    x = np.linspace(0, param.X, num_points)
+def plot(solutions, params, times_to_plot):
 
     plt.figure(figsize=(8, 5))
+    colors_num = [COLOR_1, COLOR_2]
 
-    for t in times_to_plot:
-        n = int(t / param.dt)
-        plt.plot(x, u[n, :], label=f"$t \\approx {n * param.dt:.2f}$", lw=2.5, color='green')
+    for k, (u, param) in enumerate(zip(solutions, params)):
+
+        num_points = u.shape[1]
+        x = np.linspace(0, param.X, num_points)
+        color = colors_num[k]
+
+        for t in times_to_plot:
+            n = int(t / param.dt)
+
+            x_exact = np.linspace(0, param.X, 1000)
+            x_shift = x_exact - t
+            u_exact = np.where((x_shift >= 0) & (x_shift <= 2)
+                               ,np.sin(2 * np.pi * x_shift),0.0)
+
+            plt.plot(x, u[n, :], color=color, lw=2.5, label=fr'approx $h={param.dx},\, t={t}$')
+
+    plt.plot(x_exact, u_exact, ls="--", lw=2.5, label='exact', color=COLOR_3)
 
     plt.xlabel(r'$x$')
     plt.ylabel(r'$u(x,t)$')
     plt.legend()
     plt.grid(True)
     plt.show()
+
+plt.rcParams.update({
+    "mathtext.fontset": "cm",
+    "figure.autolayout": True,
+    "font.size": 14,
+    "axes.labelsize": 16,
+    "axes.titlesize": 18,
+    "legend.fontsize": 14,
+})
 
 if __name__ == "__main__":
 
@@ -61,5 +87,7 @@ if __name__ == "__main__":
     u1 = solver1.upWind()
     u2 = solver2.upWind()
 
-    plot(u1, param1, times_to_plot=[1.0])
+    solutions = [u1,u2]
+    params = [param1, param2]
 
+    plot(solutions, params, times_to_plot=[1.0])
